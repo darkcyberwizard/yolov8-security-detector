@@ -186,15 +186,6 @@ pytest tests/ -v
 
 ---
 
-## CV Bullets
-
-> Fine-tuned YOLOv8n on a 2,600-image security UI dataset (Roboflow); REST API with FastAPI supporting single, batch, and base64 endpoints; live demo deployed on Hugging Face Spaces
-
-> Built multi-interface detection system (REST API + Streamlit + Gradio) for automated attack surface analysis mapping detected UI elements to OWASP vulnerability categories
-
-> Implemented security analysis layer linking detected UI components (input fields, file uploads, admin panels) to XSS, CSRF, and broken access control vectors
-
----
 
 ## License
 
