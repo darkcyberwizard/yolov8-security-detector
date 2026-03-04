@@ -1,0 +1,31 @@
+# Model weights (too large for git — download at runtime)
+models/*.pt
+!models/.gitkeep
+
+# Training outputs
+runs/
+*.pt
+
+# Dataset (download via Roboflow)
+data/images/
+data/labels/
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

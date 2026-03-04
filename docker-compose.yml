@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models   # Mount models dir so best.pt persists
+    environment:
+      - MODEL_PATH=/app/models/best.pt
+      - CONF_THRESHOLD=0.25
+      - IOU_THRESHOLD=0.45
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  streamlit:
+    build: .
+    command: streamlit run ui/streamlit_app.py --server.port=7860 --server.address=0.0.0.0 --server.headless=true
+    ports:
+      - "7860:7860"
+    depends_on:
+      - api
+    restart: unless-stopped
