@@ -34,20 +34,45 @@ def detect(image: Image.Image, conf: float, iou: float):
         for d in result["detections"]:
             lines.append(f"| {d['class_name']} | {d['confidence']:.2%} | {d['bbox']} |")
 
-        # Security analysis
+        # Security analysis — map dataset classes to security risks
         lines += ["", "### 🛡️ Security Analysis"]
         classes_found = {d["class_name"] for d in result["detections"]}
+
+        # Map from Roboflow dataset classes → security relevance
         risk_map = {
-            "password_field": "⚠️ Password field — check for autocomplete=off",
-            "file_upload":    "⚠️ File upload — potential unrestricted upload vulnerability",
-            "admin_panel":    "🚨 Admin panel — verify access controls",
-            "login_form":     "ℹ️ Login form — check for brute-force protection",
-            "error_message":  "ℹ️ Error message — may leak system information",
-            "input_field":    "ℹ️ Input fields — check for XSS/injection vectors",
+            "EditText":    ("⚠️ Input fields detected — potential XSS/SQL injection vectors", "high"),
+            "EditText-":   ("⚠️ Input fields detected — potential XSS/SQL injection vectors", "high"),
+            "Button":      ("ℹ️ Submit buttons detected — check for CSRF protection", "info"),
+            "ImageButton": ("ℹ️ Interactive buttons detected — check for CSRF protection", "info"),
+            "CheckBox":    ("ℹ️ Checkboxes detected — verify input validation", "info"),
+            "Switch":      ("ℹ️ Toggle switches detected — verify state change authorization", "info"),
+            "Spinner":     ("ℹ️ Dropdown/spinner detected — check for insecure direct object reference", "info"),
+            "TextView":    ("✅ Text elements detected — check for sensitive data exposure", "low"),
+            "ImageView":   ("✅ Image elements detected", "low"),
+            "ProgressBar": ("✅ Progress indicators detected", "low"),
+            "RatingBar":   ("✅ Rating input detected — verify input sanitization", "low"),
         }
-        findings = [v for k, v in risk_map.items() if k in classes_found]
-        if findings:
-            lines += findings
+
+        findings_high = []
+        findings_info = []
+        findings_low  = []
+        seen_messages = set()
+
+        for cls in classes_found:
+            if cls in risk_map:
+                msg, level = risk_map[cls]
+                if msg not in seen_messages:
+                    seen_messages.add(msg)
+                    if level == "high":
+                        findings_high.append(msg)
+                    elif level == "info":
+                        findings_info.append(msg)
+                    else:
+                        findings_low.append(msg)
+
+        all_findings = findings_high + findings_info + findings_low
+        if all_findings:
+            lines += all_findings
         else:
             lines.append("✅ No high-risk elements detected at current threshold.")
     else:
